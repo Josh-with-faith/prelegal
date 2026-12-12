@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+    "description": "Cover page for the Common Paper Mutual NDA, capturing purpose, term and party details.",
+    "filename": "Mutual-NDA-coverpage.md",
+    "source": "https://github.com/CommonPaper/Mutual-NDA"
+  },
+  {
+    "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+    "description": "Standard terms of the Common Paper Mutual NDA, where each party may disclose and receive confidential information.",
+    "filename": "Mutual-NDA.md",
+    "source": "https://github.com/CommonPaper/Mutual-NDA"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Standard agreement for providing access to a cloud service (SaaS) on a subscription basis.",
+    "filename": "CSA.md",
+    "source": "https://github.com/CommonPaper/CSA"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Uptime and support commitments and remedies for a cloud service.",
+    "filename": "SLA.md",
+    "source": "https://github.com/CommonPaper/SLA"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Terms governing the processing of personal data by a provider on behalf of a customer.",
+    "filename": "DPA.md",
+    "source": "https://github.com/CommonPaper/DPA"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Agreement for early-access use of a product by a design partner in exchange for feedback.",
+    "filename": "Design-Partner-Agreement.md",
+    "source": "https://github.com/CommonPaper/Design-Partner-Agreement"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Terms for professional services performed under statements of work (SOWs).",
+    "filename": "PSA.md",
+    "source": "https://github.com/CommonPaper/PSA"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Agreement setting out the obligations and cooperation between two partnering companies.",
+    "filename": "Partnership-Agreement.md",
+    "source": "https://github.com/CommonPaper/Partnership-Agreement"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "HIPAA agreement governing the handling of protected health information (PHI) by a business associate.",
+    "filename": "BAA.md",
+    "source": "https://github.com/CommonPaper/BAA"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Terms for licensing software to a customer during a subscription period.",
+    "filename": "Software-License-Agreement.md",
+    "source": "https://github.com/CommonPaper/Software-License-Agreement"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Agreement for a customer's temporary evaluation of a product during a pilot period.",
+    "filename": "Pilot-Agreement.md",
+    "source": "https://github.com/CommonPaper/Pilot-Agreement"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Addendum covering the use of AI services, inputs and outputs under an existing agreement.",
+    "filename": "AI-Addendum.md",
+    "source": "https://github.com/CommonPaper/AI-Addendum"
+  }
+]

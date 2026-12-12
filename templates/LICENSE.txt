@@ -1,0 +1,9 @@
+All content in this directory is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Source: Common Paper standard agreements, https://github.com/CommonPaper
+(c) Common Paper. Files were copied from the repositories listed in
+../catalog.json (Mutual-NDA, CSA, SLA, DPA, Design-Partner-Agreement, PSA,
+Partnership-Agreement, BAA, Software-License-Agreement, Pilot-Agreement,
+AI-Addendum). Any modifications are made by the Prelegal project.
