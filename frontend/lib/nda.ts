@@ -84,8 +84,13 @@ export function coverFields(v: NdaValues): Record<string, string> {
   };
 }
 
+/** Escapa HTML y los caracteres que Markdown interpretaría dentro del <span> (p. ej. "_" o "*"). */
 function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[\\`*_{}\[\]#~|]/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 /** Sustituye los <span class="coverpage_link">Campo</span> por el valor elegido. */
