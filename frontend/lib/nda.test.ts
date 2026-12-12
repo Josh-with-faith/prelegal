@@ -28,4 +28,10 @@ describe("nda", () => {
     expect(f["MNDA Term"]).toMatch(/until terminated/);
     expect(f["Term of Confidentiality"]).toBe("period in perpetuity");
   });
+
+  it("keeps blanks and markdown characters from being parsed as markdown", () => {
+    const md = '<span class="coverpage_link">Governing Law</span>';
+    expect(fillStandardTerms(md, base)).toBe('<span class="nda-value">&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</span>');
+    expect(fillStandardTerms(md, { ...base, governingLaw: "*a*" })).toContain("&#42;a&#42;");
+  });
 });
