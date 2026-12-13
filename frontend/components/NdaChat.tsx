@@ -11,7 +11,9 @@ export default function NdaChat({ values, onValues }: { values: NdaValues; onVal
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView?.({ block: "end" }), [messages, busy]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [messages, busy]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
