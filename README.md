@@ -1,5 +1,24 @@
 # prelegal
 
-## Estado del proyecto
+SaaS para redactar acuerdos legales a partir de las plantillas en `templates/`.
 
-Este proyecto se completará en una semana.
+## Arquitectura (V1 foundation)
+
+- `frontend/`: Next.js, exportado de forma estática (`output: "export"`).
+- `backend/`: FastAPI (proyecto `uv`). Sirve la API (`/api/health`) y el frontend estático.
+- SQLite temporal en `/tmp/prelegal.db`, recreada desde cero en cada arranque (tabla `users`).
+- Todo empaquetado en un único contenedor Docker, disponible en http://localhost:8000.
+
+## Uso
+
+```bash
+scripts/start-mac.sh     # o start-linux.sh / start-windows.ps1
+scripts/stop-mac.sh      # o stop-linux.sh / stop-windows.ps1
+```
+
+## Tests
+
+```bash
+cd backend && uv run pytest
+cd frontend && npm test
+```
