@@ -18,7 +18,7 @@ scripts/stop-mac.sh      # o stop-linux.sh / stop-windows.ps1
 
 ## Autenticación y documentos guardados
 
-- Registro / inicio de sesión con JWT en cookie `HttpOnly` (`SameSite=Lax`, 7 días); contraseñas con bcrypt.
+- Página `/login` (inicio de sesión y registro; el uso anónimo sigue permitido, y el trabajo en curso se conserva al ir y volver). Sesión con JWT en cookie `HttpOnly` (`SameSite=Lax`, 7 días); contraseñas con bcrypt.
 - Los documentos se guardan por usuario (`/api/saved-documents`). La base se recrea al arrancar el contenedor, así que los datos son temporales.
 - Variables opcionales (en `.env`): `JWT_SECRET` (si falta se genera uno por proceso) y `COOKIE_SECURE=true` cuando se sirve por HTTPS.
 

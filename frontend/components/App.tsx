@@ -1,7 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import AuthModal from "@/components/AuthModal";
 import Chat from "@/components/Chat";
 import DocumentPreview, { Placeholder } from "@/components/DocumentPreview";
 import DocumentsModal from "@/components/DocumentsModal";
@@ -9,13 +9,15 @@ import SaveDocumentButton from "@/components/SaveDocumentButton";
 import UserMenu from "@/components/UserMenu";
 import { useAuth } from "@/lib/auth";
 import { GREETING, type ChatMessage, type ChatResult } from "@/lib/chat";
+import { stashDraft, takeDraft } from "@/lib/draft";
 import { fetchJson, type DocumentSpec, type DocumentSummary, type Values } from "@/lib/documents";
 import { saveDocument, type SavedDocument } from "@/lib/saved";
 
-type Modal = "auth" | "documents" | null;
+type Modal = "documents" | null;
 
 export default function App() {
   const { user, loading } = useAuth();
+  const router = useRouter();
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [doc, setDoc] = useState<string | null>(null);
@@ -24,6 +26,17 @@ export default function App() {
   // El documento guardado abierto, con su dueño: solo cuenta mientras ese usuario tenga sesión.
   const [saved, setSaved] = useState<{ id: number; owner: number } | null>(null);
   const [modal, setModal] = useState<Modal>(null);
+
+  // Al volver de /login se recupera el trabajo que había en curso.
+  useEffect(() => {
+    const draft = takeDraft();
+    if (!draft) return;
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setMessages(draft.messages.length ? draft.messages : [GREETING]);
+    setDoc(draft.document);
+    setValues(draft.values);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   useEffect(() => {
     fetchJson<DocumentSummary[]>("/api/documents").then(setDocuments, () => {});
@@ -47,6 +60,11 @@ export default function App() {
     if (r.document !== doc) setSaved(null); // otro documento: ya no es el guardado
     setDoc(r.document);
     setValues(r.values);
+  };
+
+  const goToLogin = () => {
+    stashDraft({ messages: messages.filter((m) => m !== GREETING), document: doc, values });
+    router.push("/login");
   };
 
   const newDocument = () => {
@@ -89,12 +107,12 @@ export default function App() {
             <button type="button" onClick={newDocument} className="hk-btn hk-btn-soul">
               New Document
             </button>
-            <SaveDocumentButton disabled={!ready} onSave={save} onNeedAuth={() => setModal("auth")} />
+            <SaveDocumentButton disabled={!ready} onSave={save} onNeedAuth={goToLogin} />
             {!loading &&
               (user ? (
                 <UserMenu onOpenDocuments={() => setModal("documents")} />
               ) : (
-                <button type="button" onClick={() => setModal("auth")} className="hk-btn">
+                <button type="button" onClick={goToLogin} className="hk-btn">
                   Sign in
                 </button>
               ))}
@@ -108,7 +126,6 @@ export default function App() {
         {ready ? <DocumentPreview spec={spec} values={values} /> : <Placeholder documents={documents} />}
       </div>
 
-      {modal === "auth" && <AuthModal onClose={() => setModal(null)} />}
       {modal === "documents" && (
         <DocumentsModal
           documentNames={documentNames}
