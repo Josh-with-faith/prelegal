@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ApiError } from "@/lib/api";
 import { sendChat, type ChatResult, type ChatMessage } from "@/lib/chat";
 import type { Values } from "@/lib/documents";
 
@@ -10,10 +11,11 @@ type Props = {
   document: string | null;
   values: Values;
   onResult: (r: ChatResult) => void;
+  onSessionExpired: () => void;
   canDownload: boolean;
 };
 
-export default function Chat({ messages, onMessages, document: doc, values, onResult, canDownload }: Props) {
+export default function Chat({ messages, onMessages, document: doc, values, onResult, onSessionExpired, canDownload }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +38,8 @@ export default function Chat({ messages, onMessages, document: doc, values, onRe
       const res = await sendChat(next, doc, values);
       onMessages([...next, { role: "assistant", content: res.reply }]);
       onResult(res);
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) return onSessionExpired();
       setError("The AI assistant is unavailable. Please try again.");
     } finally {
       setBusy(false);

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Modal from "@/components/Modal";
 import { useAuth } from "@/lib/auth";
 
-
-export default function AuthModal({ onClose }: { onClose: () => void }) {
+/** Formulario de inicio de sesión / registro; llama a `onDone` cuando la sesión queda abierta. */
+export default function AuthForm({ onDone }: { onDone: () => void }) {
   const { signin, signup } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -19,21 +18,20 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       await (mode === "signin" ? signin : signup)(email, password);
-      onClose();
+      onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
       setBusy(false);
     }
   }
 
   const signingIn = mode === "signin";
   return (
-    <Modal title={signingIn ? "Sign in" : "Create account"} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-3">
+    <>
+      <form onSubmit={submit} className="space-y-4">
         <label className="block">
           Email
-          <input type="email" required autoFocus className="hk-input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="email" required autoFocus autoComplete="email" className="hk-input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="block">
           Password
@@ -48,13 +46,9 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
           />
           {!signingIn && <span className="hk-muted block text-sm">At least 8 characters.</span>}
         </label>
-        {error && <p role="alert" className="text-sm text-[#ff8a80]">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="hk-btn hk-btn-primary w-full"
-        >
-          {signingIn ? "Sign in" : "Sign up"}
+        {error && <p role="alert" className="text-[#ff8a80]">{error}</p>}
+        <button type="submit" disabled={busy} className="hk-btn hk-btn-primary w-full py-2.5">
+          {signingIn ? "Sign in" : "Create account"}
         </button>
       </form>
       <p className="hk-muted mt-5 text-center">
@@ -67,9 +61,9 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
             setError("");
           }}
         >
-          {signingIn ? "Sign up" : "Sign in"}
+          {signingIn ? "Create one" : "Sign in"}
         </button>
       </p>
-    </Modal>
+    </>
   );
 }

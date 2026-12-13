@@ -66,8 +66,18 @@ def client(tmp_path, monkeypatch):
         yield c
 
 
-def test_chat_endpoint(client):
-    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "AI addendum"}]})
+@pytest.fixture
+def authed(client):
+    assert client.post("/api/auth/signup", json={"email": "a@example.com", "password": "password123"}).status_code == 201
+    return client
+
+
+def test_chat_requires_authentication(client):
+    assert client.post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]}).status_code == 401
+
+
+def test_chat_endpoint(authed):
+    r = authed.post("/api/chat", json={"messages": [{"role": "user", "content": "AI addendum"}]})
     assert r.status_code == 200
     assert r.json() == {"reply": "ok", "document": "ai-addendum", "values": {"training_data": "None"}}
 
@@ -79,11 +89,12 @@ def test_chat_endpoint_llm_failure_is_502(tmp_path, monkeypatch):
         raise RuntimeError("x")
 
     with TestClient(main.create_app(tmp_path / "none", llm=boom)) as c:
+        c.post("/api/auth/signup", json={"email": "a@example.com", "password": "password123"})
         assert c.post("/api/chat", json={"messages": []}).status_code == 502
 
 
-def test_chat_endpoint_rejects_bad_input(client):
-    assert client.post("/api/chat", json={"messages": [{"role": "x", "content": "y"}]}).status_code == 422
+def test_chat_endpoint_rejects_bad_input(authed):
+    assert authed.post("/api/chat", json={"messages": [{"role": "x", "content": "y"}]}).status_code == 422
 
 
 def test_documents_endpoints(client):

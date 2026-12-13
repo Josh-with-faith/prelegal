@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import AuthModal from "@/components/AuthModal";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Chat from "@/components/Chat";
 import DocumentPreview, { Placeholder } from "@/components/DocumentPreview";
 import DocumentsModal from "@/components/DocumentsModal";
@@ -12,10 +12,11 @@ import { GREETING, type ChatMessage, type ChatResult } from "@/lib/chat";
 import { fetchJson, type DocumentSpec, type DocumentSummary, type Values } from "@/lib/documents";
 import { saveDocument, type SavedDocument } from "@/lib/saved";
 
-type Modal = "auth" | "documents" | null;
+type Modal = "documents" | null;
 
 export default function App() {
   const { user, loading } = useAuth();
+  const router = useRouter();
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [doc, setDoc] = useState<string | null>(null);
@@ -24,6 +25,12 @@ export default function App() {
   // El documento guardado abierto, con su dueño: solo cuenta mientras ese usuario tenga sesión.
   const [saved, setSaved] = useState<{ id: number; owner: number } | null>(null);
   const [modal, setModal] = useState<Modal>(null);
+
+  // La plataforma exige sesión: sin ella (o al cerrarla) se va a la pantalla de login.
+  const toLogin = useCallback(() => router.replace("/login/"), [router]);
+  useEffect(() => {
+    if (!loading && !user) toLogin();
+  }, [loading, user, toLogin]);
 
   useEffect(() => {
     fetchJson<DocumentSummary[]>("/api/documents").then(setDocuments, () => {});
@@ -77,6 +84,10 @@ export default function App() {
     setSaved({ id: result.id, owner: user!.id });
   };
 
+  if (loading || !user) {
+    return <p className="hk-muted p-10 text-center">Loading…</p>;
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <header className="mb-6 print:hidden">
@@ -89,26 +100,18 @@ export default function App() {
             <button type="button" onClick={newDocument} className="hk-btn hk-btn-soul">
               New Document
             </button>
-            <SaveDocumentButton disabled={!ready} onSave={save} onNeedAuth={() => setModal("auth")} />
-            {!loading &&
-              (user ? (
-                <UserMenu onOpenDocuments={() => setModal("documents")} />
-              ) : (
-                <button type="button" onClick={() => setModal("auth")} className="hk-btn">
-                  Sign in
-                </button>
-              ))}
+            <SaveDocumentButton disabled={!ready} onSave={save} />
+            <UserMenu onOpenDocuments={() => setModal("documents")} />
           </div>
         </div>
         <div className="hk-rule mt-4"><span /></div>
       </header>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <Chat messages={messages} onMessages={setMessages} document={doc} values={values} onResult={onResult} canDownload={ready} />
+        <Chat messages={messages} onMessages={setMessages} document={doc} values={values} onResult={onResult} onSessionExpired={toLogin} canDownload={ready} />
         {ready ? <DocumentPreview spec={spec} values={values} /> : <Placeholder documents={documents} />}
       </div>
 
-      {modal === "auth" && <AuthModal onClose={() => setModal(null)} />}
       {modal === "documents" && (
         <DocumentsModal
           documentNames={documentNames}
