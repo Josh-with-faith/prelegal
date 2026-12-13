@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import chat, db
 from app.documents import BY_SLUG, DOCUMENTS
+from app.routes import auth, saved_documents
 
 load_dotenv()
 
@@ -21,6 +22,8 @@ def create_app(static_dir: Path = DEFAULT_STATIC_DIR, llm: chat.LlmCall | None =
         yield
 
     app = FastAPI(title="Prelegal", lifespan=lifespan)
+    app.include_router(auth.router)
+    app.include_router(saved_documents.router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
