@@ -1,13 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GREETING, sendChat, type ChatResult, type ChatMessage } from "@/lib/chat";
+import { sendChat, type ChatResult, type ChatMessage } from "@/lib/chat";
 import type { Values } from "@/lib/documents";
 
-type Props = { document: string | null; values: Values; onResult: (r: ChatResult) => void; canDownload: boolean };
+type Props = {
+  messages: ChatMessage[];
+  onMessages: (m: ChatMessage[]) => void;
+  document: string | null;
+  values: Values;
+  onResult: (r: ChatResult) => void;
+  canDownload: boolean;
+};
 
-export default function Chat({ document: doc, values, onResult, canDownload }: Props) {
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+export default function Chat({ messages, onMessages, document: doc, values, onResult, canDownload }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,13 +28,13 @@ export default function Chat({ document: doc, values, onResult, canDownload }: P
     const content = text.trim();
     if (!content || busy) return;
     const next: ChatMessage[] = [...messages, { role: "user", content }];
-    setMessages(next);
+    onMessages(next);
     setText("");
     setError("");
     setBusy(true);
     try {
       const res = await sendChat(next, doc, values);
-      setMessages([...next, { role: "assistant", content: res.reply }]);
+      onMessages([...next, { role: "assistant", content: res.reply }]);
       onResult(res);
     } catch {
       setError("The AI assistant is unavailable. Please try again.");
@@ -38,12 +44,7 @@ export default function Chat({ document: doc, values, onResult, canDownload }: P
   }
 
   return (
-    <section className="flex h-[calc(100vh-3rem)] flex-col print:hidden">
-      <header className="mb-3">
-        <h1 className="text-2xl font-bold text-[#032147]">Prelegal</h1>
-        <p className="text-sm text-[#888888]">Chat with the assistant; your agreement appears on the right.</p>
-      </header>
-
+    <section className="flex h-[calc(100vh-6.5rem)] flex-col print:hidden">
       <div className="flex-1 space-y-3 overflow-y-auto rounded border border-zinc-200 bg-zinc-50 p-3" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
