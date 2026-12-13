@@ -1,40 +1,238 @@
 @import "tailwindcss";
 
+/* Paleta del proyecto, leída como una caverna de Hallownest. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --abyss: #020b17;
+  --navy: #032147; /* encabezados / paneles */
+  --bone: #ece7d9; /* texto y papel */
+  --ink: #1b1a17;
+  --soul: #209dd7; /* primario */
+  --geo: #ecad0a; /* acento */
+  --void: #753991; /* botones de envío */
+  --ash: #888888; /* texto secundario */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--abyss);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+  color: var(--bone);
+  font-family: var(--font-text), Georgia, serif;
+  font-size: 1.0625rem;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(32, 157, 215, 0.2), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 112%, rgba(117, 57, 145, 0.22), transparent 70%),
+    var(--abyss);
+  background-attachment: fixed;
 }
 
-.doc h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 1rem; }
-.doc h2 { font-size: 1.25rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
-.doc h3 { font-size: 1rem; font-weight: 700; margin: 1rem 0 0.25rem; }
-.doc p, .doc li { font-size: 0.9rem; line-height: 1.5; margin: 0.4rem 0; }
+/* Grano de piedra sobre toda la caverna. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgba(32, 157, 215, 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid var(--geo);
+  outline-offset: 2px;
+}
+
+/* ---------- Título y divisor ornamental ---------- */
+.hk-title {
+  font-family: var(--font-display), serif;
+  font-weight: 600;
+  font-size: 2.1rem;
+  letter-spacing: 0.14em;
+  color: var(--bone);
+  text-shadow: 0 0 18px rgba(32, 157, 215, 0.55);
+  animation: soul-glow 2.4s ease-out 1;
+}
+
+@keyframes soul-glow {
+  0% { text-shadow: 0 0 0 rgba(32, 157, 215, 0); opacity: 0.4; }
+  45% { text-shadow: 0 0 34px rgba(32, 157, 215, 0.95); opacity: 1; }
+  100% { text-shadow: 0 0 18px rgba(32, 157, 215, 0.55); }
+}
+
+.hk-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--geo);
+}
+.hk-rule::before,
+.hk-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, rgba(236, 173, 10, 0.7));
+}
+.hk-rule::after {
+  background: linear-gradient(to left, transparent, rgba(236, 173, 10, 0.7));
+}
+.hk-rule > span {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: currentColor;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(236, 173, 10, 0.7);
+}
+
+/* ---------- Paneles con marco doble ---------- */
+.hk-panel {
+  background: rgba(3, 33, 71, 0.55);
+  border: 1px solid rgba(236, 231, 217, 0.28);
+  outline: 1px solid rgba(236, 231, 217, 0.12);
+  outline-offset: -6px;
+  border-radius: 2px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.hk-panel-solid {
+  background: #041a38;
+}
+
+.hk-heading {
+  font-family: var(--font-display), serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+
+.hk-muted {
+  color: var(--ash);
+}
+
+/* ---------- Botones ---------- */
+.hk-btn {
+  font-family: var(--font-display), serif;
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 1.1rem;
+  color: var(--bone);
+  background: transparent;
+  border: 1px solid rgba(236, 231, 217, 0.4);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.hk-btn:hover:not(:disabled) {
+  background: rgba(236, 231, 217, 0.08);
+  box-shadow: 0 0 14px rgba(236, 231, 217, 0.15);
+}
+.hk-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.hk-btn-soul {
+  color: #8fd6f5;
+  border-color: var(--soul);
+}
+.hk-btn-soul:hover:not(:disabled) {
+  background: rgba(32, 157, 215, 0.14);
+  box-shadow: 0 0 16px rgba(32, 157, 215, 0.45);
+}
+.hk-btn-primary {
+  color: #fff;
+  background: var(--void);
+  border-color: #a566c2;
+}
+.hk-btn-primary:hover:not(:disabled) {
+  background: #8a45a8;
+  box-shadow: 0 0 18px rgba(165, 102, 194, 0.55);
+}
+.hk-btn-danger {
+  color: #fff;
+  background: #8c2a2a;
+  border-color: #c04a4a;
+}
+.hk-btn-sm {
+  font-size: 0.72rem;
+  padding: 0.3rem 0.7rem;
+}
+
+/* ---------- Campos ---------- */
+.hk-input {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  color: var(--bone);
+  background: rgba(2, 11, 23, 0.75);
+  border: 1px solid rgba(236, 231, 217, 0.3);
+  border-radius: 2px;
+  font: inherit;
+}
+.hk-input::placeholder {
+  color: var(--ash);
+}
+.hk-input:focus {
+  outline: none;
+  border-color: var(--soul);
+  box-shadow: 0 0 14px rgba(32, 157, 215, 0.4);
+}
+
+/* ---------- Chat ---------- */
+.hk-bubble {
+  max-width: 88%;
+  padding: 0.6rem 0.9rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  border-radius: 2px;
+}
+.hk-bubble-assistant {
+  background: rgba(236, 231, 217, 0.05);
+  border-left: 2px solid var(--soul);
+}
+.hk-bubble-user {
+  background: rgba(32, 157, 215, 0.13);
+  border: 1px solid rgba(32, 157, 215, 0.55);
+}
+
+/* ---------- Hoja del documento (papel hueso, legible e imprimible) ---------- */
+.doc {
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-text), Georgia, serif;
+  border: 1px solid #b9b19c;
+  outline: 1px solid rgba(27, 26, 23, 0.25);
+  outline-offset: -8px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+.doc h1,
+.doc h2,
+.doc h3 {
+  font-family: var(--font-display), serif;
+  color: var(--navy);
+}
+.doc h1 { font-size: 1.7rem; font-weight: 700; margin: 0 0 1rem; letter-spacing: 0.04em; }
+.doc h2 { font-size: 1.25rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+.doc h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.25rem; }
+.doc p, .doc li { font-size: 1.02rem; line-height: 1.6; margin: 0.4rem 0; }
 .doc ol { list-style: decimal; padding-left: 1.5rem; }
 .doc table { margin: 1rem 0; }
-.doc a { text-decoration: underline; }
+.doc th, .doc td { border-color: #8b8574; }
+.doc a { text-decoration: underline; color: #0f6a96; }
 .doc .doc-terms { margin-top: 2rem; break-before: page; }
-.doc-value { font-weight: 600; text-decoration: underline; }
+.doc-value { font-weight: 600; text-decoration: underline; text-decoration-color: #0f6a96; text-underline-offset: 3px; }
+.doc .muted { color: #5a5546; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-title { animation: none; }
+  .hk-btn { transition: none; }
+}
 
 @media print {
-  body { background: #fff; color: #000; }
+  html, body { background: #fff !important; color: #000; }
+  body::before { display: none; }
+  .doc { background: #fff; border: 0; outline: 0; box-shadow: none; }
 }

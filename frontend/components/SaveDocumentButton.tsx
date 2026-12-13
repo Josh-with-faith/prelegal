@@ -28,7 +28,7 @@ export default function SaveDocumentButton({ disabled, onSave, onNeedAuth }: Pro
       onClick={click}
       disabled={disabled || status === "saving"}
       title={user ? undefined : "Sign in to save your document"}
-      className="rounded bg-[#753991] px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+      className="hk-btn hk-btn-primary"
     >
       {label}
     </button>

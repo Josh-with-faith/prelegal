@@ -7,16 +7,17 @@ export default function Modal({ title, onClose, children }: { title: string; onC
   useEscape(onClose);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 print:hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm print:hidden"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-lg bg-white p-6 text-zinc-900 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#032147]">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-2xl leading-none text-[#888888] hover:text-zinc-900">
+      <div role="dialog" aria-modal="true" aria-label={title} className="hk-panel hk-panel-solid w-full max-w-md p-7">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="hk-heading text-xl">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="hk-muted text-2xl leading-none hover:text-[#ece7d9]">
             ×
           </button>
         </div>
+        <div className="hk-rule mb-5"><span /></div>
         {children}
       </div>
     </div>

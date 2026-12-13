@@ -26,16 +26,16 @@ export default function UserMenu({ onOpenDocuments }: { onOpenDocuments: () => v
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-50"
+        className="hk-btn flex items-center gap-2"
       >
-        <span className="max-w-[12rem] truncate">{user.email}</span>
+        <span className="max-w-[12rem] truncate font-[family-name:var(--font-text)] text-base font-normal tracking-normal">{user.email}</span>
         <span aria-hidden>▾</span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-40 mt-1 w-48 rounded border border-zinc-200 bg-white py-1 shadow-lg">
+        <div role="menu" className="hk-panel hk-panel-solid absolute right-0 z-40 mt-2 w-52 py-1">
           <button
             role="menuitem"
-            className="block w-full px-4 py-2 text-left text-sm hover:bg-zinc-100"
+            className="block w-full px-4 py-2 text-left hover:bg-[rgba(32,157,215,0.15)]"
             onClick={() => {
               close();
               onOpenDocuments();
@@ -45,7 +45,7 @@ export default function UserMenu({ onOpenDocuments }: { onOpenDocuments: () => v
           </button>
           <button
             role="menuitem"
-            className="block w-full px-4 py-2 text-left text-sm hover:bg-zinc-100"
+            className="block w-full px-4 py-2 text-left hover:bg-[rgba(32,157,215,0.15)]"
             onClick={async () => {
               close();
               await signout();
