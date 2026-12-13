@@ -25,15 +25,15 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.nda-doc h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 1rem; }
-.nda-doc h2 { font-size: 1.25rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
-.nda-doc h3 { font-size: 1rem; font-weight: 700; margin: 1rem 0 0.25rem; }
-.nda-doc p, .nda-doc li { font-size: 0.9rem; line-height: 1.5; margin: 0.4rem 0; }
-.nda-doc ol { list-style: decimal; padding-left: 1.5rem; }
-.nda-doc table { margin: 1rem 0; }
-.nda-doc a { text-decoration: underline; }
-.nda-doc .nda-terms { margin-top: 2rem; break-before: page; }
-.nda-value { font-weight: 600; text-decoration: underline; }
+.doc h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 1rem; }
+.doc h2 { font-size: 1.25rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
+.doc h3 { font-size: 1rem; font-weight: 700; margin: 1rem 0 0.25rem; }
+.doc p, .doc li { font-size: 0.9rem; line-height: 1.5; margin: 0.4rem 0; }
+.doc ol { list-style: decimal; padding-left: 1.5rem; }
+.doc table { margin: 1rem 0; }
+.doc a { text-decoration: underline; }
+.doc .doc-terms { margin-top: 2rem; break-before: page; }
+.doc-value { font-weight: 600; text-decoration: underline; }
 
 @media print {
   body { background: #fff; color: #000; }
