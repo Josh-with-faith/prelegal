@@ -78,37 +78,32 @@ export default function App() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <div>
-          <h1 className="text-2xl font-bold text-[#032147]">Prelegal</h1>
-          <p className="text-sm text-[#888888]">Chat with the assistant; your agreement appears on the right.</p>
+    <div className="mx-auto max-w-7xl px-6 py-8">
+      <header className="mb-6 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="hk-title">Prelegal</h1>
+            <p className="hk-muted">Draft agreements by conversation.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={newDocument} className="hk-btn hk-btn-soul">
+              New Document
+            </button>
+            <SaveDocumentButton disabled={!ready} onSave={save} onNeedAuth={() => setModal("auth")} />
+            {!loading &&
+              (user ? (
+                <UserMenu onOpenDocuments={() => setModal("documents")} />
+              ) : (
+                <button type="button" onClick={() => setModal("auth")} className="hk-btn">
+                  Sign in
+                </button>
+              ))}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={newDocument}
-            className="rounded border border-[#209dd7] px-4 py-1.5 text-sm font-semibold text-[#209dd7] hover:bg-sky-50"
-          >
-            New Document
-          </button>
-          <SaveDocumentButton disabled={!ready} onSave={save} onNeedAuth={() => setModal("auth")} />
-          {!loading &&
-            (user ? (
-              <UserMenu onOpenDocuments={() => setModal("documents")} />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setModal("auth")}
-                className="rounded border border-zinc-300 bg-white px-4 py-1.5 text-sm font-semibold hover:bg-zinc-50"
-              >
-                Sign in
-              </button>
-            ))}
-        </div>
+        <div className="hk-rule mt-4"><span /></div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <Chat messages={messages} onMessages={setMessages} document={doc} values={values} onResult={onResult} canDownload={ready} />
         {ready ? <DocumentPreview spec={spec} values={values} /> : <Placeholder documents={documents} />}
       </div>

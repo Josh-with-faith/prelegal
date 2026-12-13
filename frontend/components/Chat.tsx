@@ -44,27 +44,23 @@ export default function Chat({ messages, onMessages, document: doc, values, onRe
   }
 
   return (
-    <section className="flex h-[calc(100vh-6.5rem)] flex-col print:hidden">
-      <div className="flex-1 space-y-3 overflow-y-auto rounded border border-zinc-200 bg-zinc-50 p-3" aria-live="polite">
+    <section className="hk-panel flex min-w-0 h-[calc(100vh-11rem)] min-h-[28rem] flex-col p-4 print:hidden">
+      <div className="flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-            <p
-              className={`max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
-                m.role === "user" ? "bg-[#209dd7] text-white" : "bg-white text-zinc-900 shadow-sm"
-              }`}
-            >
+            <p className={`hk-bubble ${m.role === "user" ? "hk-bubble-user" : "hk-bubble-assistant"}`}>
               {m.content}
             </p>
           </div>
         ))}
-        {busy && <p className="text-sm text-[#888888]">Thinking…</p>}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {busy && <p className="hk-muted italic">Thinking…</p>}
+        {error && <p role="alert" className="text-[#ff8a80]">{error}</p>}
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={submit} className="mt-3 flex gap-2">
+      <form onSubmit={submit} className="mt-4 flex gap-2">
         <input
-          className="flex-1 rounded border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-[#209dd7] focus:outline-none"
+          className="hk-input flex-1"
           placeholder="Type your message…"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -73,7 +69,7 @@ export default function Chat({ messages, onMessages, document: doc, values, onRe
         <button
           type="submit"
           disabled={busy || !text.trim()}
-          className="rounded bg-[#753991] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          className="hk-btn hk-btn-primary"
         >
           Send
         </button>
@@ -83,11 +79,11 @@ export default function Chat({ messages, onMessages, document: doc, values, onRe
         type="button"
         onClick={() => window.print()}
         disabled={!canDownload}
-        className="mt-3 w-full rounded bg-[#209dd7] px-4 py-3 font-semibold text-white hover:opacity-90 disabled:opacity-50"
+        className="hk-btn hk-btn-soul mt-3 w-full py-2.5"
       >
         Download PDF
       </button>
-      <p className="mt-1 text-xs text-[#888888]">Opens the print dialog; choose “Save as PDF” as the destination.</p>
+      <p className="hk-muted mt-1 text-sm">Opens the print dialog; choose “Save as PDF” as the destination.</p>
     </section>
   );
 }

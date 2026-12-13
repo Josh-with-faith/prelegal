@@ -4,18 +4,19 @@ import Markdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import { coverFields, fillTemplate, normalizeTemplate, type DocumentSpec, type DocumentSummary, type Values } from "@/lib/documents";
 
-const cell = "border border-zinc-400 p-2 align-top";
+const cell = "border p-2 align-top";
 
 export function Placeholder({ documents }: { documents: DocumentSummary[] }) {
   return (
-    <article className="rounded border border-dashed border-zinc-300 bg-white p-8 text-zinc-900">
-      <h2 className="text-xl font-bold text-[#032147]">Documents I can draft</h2>
-      <p className="mb-4 text-sm text-[#888888]">Tell the assistant which one you need.</p>
-      <ul className="space-y-3">
+    <article className="hk-panel p-8">
+      <h2 className="hk-heading text-xl">Documents I can draft</h2>
+      <p className="hk-muted mb-2">Tell the assistant which one you need.</p>
+      <div className="hk-rule mb-4"><span /></div>
+      <ul>
         {documents.map((d) => (
-          <li key={d.slug}>
-            <p className="font-semibold">{d.name}</p>
-            <p className="text-sm text-zinc-600">{d.description}</p>
+          <li key={d.slug} className="border-b border-[rgba(236,231,217,0.12)] py-3 last:border-b-0">
+            <p className="hk-heading">{d.name}</p>
+            <p className="hk-muted">{d.description}</p>
           </li>
         ))}
       </ul>
@@ -37,7 +38,7 @@ export default function DocumentPreview({ spec, values }: { spec: DocumentSpec; 
   );
 
   return (
-    <article id="document" className="doc rounded border border-zinc-200 bg-white p-8 text-zinc-900 shadow-sm print:border-0 print:p-0 print:shadow-none">
+    <article id="document" className="doc p-10 print:p-0">
       <h1>{spec.name}</h1>
       <h2>Cover Page</h2>
       {coverFields(spec).map((f) => (
@@ -47,7 +48,7 @@ export default function DocumentPreview({ spec, values }: { spec: DocumentSpec; 
         </div>
       ))}
       <p>By signing this Cover Page, each party agrees to enter into this agreement.</p>
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse">
         <thead>
           <tr>
             <th className={cell} />
@@ -63,7 +64,7 @@ export default function DocumentPreview({ spec, values }: { spec: DocumentSpec; 
           {row("Date", "")}
         </tbody>
       </table>
-      <p className="text-xs text-zinc-500">
+      <p className="muted text-sm">
         Based on the Common Paper standard agreements, free to use under{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
       </p>
