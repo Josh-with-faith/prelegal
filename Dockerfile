@@ -4,7 +4,6 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./frontend/
 RUN cd frontend && npm ci
 COPY frontend ./frontend
-COPY templates ./templates
 RUN cd frontend && npm run build
 
 # --- Backend: FastAPI sirviendo API + frontend estático ---
@@ -14,6 +13,7 @@ WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/app ./app
+COPY templates /app/templates
 COPY --from=frontend /app/frontend/out ./static
 ENV PATH="/app/backend/.venv/bin:$PATH" DB_PATH=/tmp/prelegal.db
 EXPOSE 8000

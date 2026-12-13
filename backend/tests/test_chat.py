@@ -1,51 +1,75 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, main
-from app.nda_chat import ChatRequest, LlmTurn, NdaPatch, NdaValues, PartyPatch, apply_patch, run_chat
+from app import chat, db, main
+from app.chat import ChatRequest, FieldUpdate, LlmTurn, run_chat
 
 
-def test_apply_patch_merges_only_provided_fields():
-    base = NdaValues(purpose="old", governingLaw="Delaware")
-    base.party1.name = "Ann"
-    patch = NdaPatch(purpose="new", party1=PartyPatch(company="Acme"))
-    out = apply_patch(base, patch)
-    assert out.purpose == "new"
-    assert out.governingLaw == "Delaware"
-    assert out.party1.name == "Ann" and out.party1.company == "Acme"
-    assert base.purpose == "old"
+def turn(reply="ok", document=None, **updates):
+    return LlmTurn(reply=reply, document=document, updates=[FieldUpdate(key=k, value=v) for k, v in updates.items()])
 
 
-def test_run_chat_passes_history_and_values_to_llm():
+def req(document=None, values=None, text="hi"):
+    return ChatRequest(messages=[{"role": "user", "content": text}], document=document, values=values or {})
+
+
+def test_selects_document_and_fills_fields():
+    res = run_chat(req(), lambda m: turn(document="pilot-agreement", pilot_period="60 days", provider_company="Acme"))
+    assert res.document == "pilot-agreement"
+    assert res.values == {"pilot_period": "60 days", "provider_company": "Acme"}
+
+
+def test_unsupported_request_keeps_no_document():
+    res = run_chat(req(text="I need a will"), lambda m: turn("We can't do wills; try the Partnership Agreement.", document=None))
+    assert res.document is None and res.values == {}
+
+
+def test_merges_into_current_values_and_ignores_unknown_keys():
+    res = run_chat(req("pilot-agreement", {"pilot_period": "60 days"}),
+                   lambda m: turn(document="pilot-agreement", governing_law="Delaware law", bogus="x"))
+    assert res.values == {"pilot_period": "60 days", "governing_law": "Delaware law"}
+
+
+def test_model_returning_null_document_keeps_current():
+    res = run_chat(req("pilot-agreement", {"pilot_period": "60 days"}), lambda m: turn(document=None))
+    assert res.document == "pilot-agreement" and res.values == {"pilot_period": "60 days"}
+
+
+def test_switching_documents_resets_values():
+    res = run_chat(req("pilot-agreement", {"pilot_period": "60 days"}),
+                   lambda m: turn(document="ai-addendum", training_data="None"))
+    assert res.document == "ai-addendum" and res.values == {"training_data": "None"}
+
+
+def test_invalid_document_from_model_is_ignored():
+    res = run_chat(req(), lambda m: turn(document="made-up"))
+    assert res.document is None
+
+
+def test_prompt_includes_catalog_history_and_fields():
     seen = {}
 
     def fake(messages):
-        seen["messages"] = messages
-        return LlmTurn(reply="Which state?", updates=NdaPatch(purpose="Explore a deal"))
+        seen["m"] = messages
+        return turn()
 
-    req = ChatRequest(messages=[{"role": "user", "content": "hi"}], values=NdaValues())
-    res = run_chat(req, fake)
-    assert res.reply == "Which state?"
-    assert res.values.purpose == "Explore a deal"
-    assert seen["messages"][0]["role"] == "system"
-    assert seen["messages"][-1] == {"role": "user", "content": "hi"}
+    run_chat(req("pilot-agreement", {"pilot_period": "60 days"}, "hello"), fake)
+    system = seen["m"][0]["content"]
+    assert "ai-addendum" in system and "pilot_period" in system and "60 days" in system
+    assert seen["m"][-1] == {"role": "user", "content": "hello"}
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "t.db")
-
-    def fake(_):
-        return LlmTurn(reply="ok", updates=NdaPatch(governingLaw="Texas"))
-
-    with TestClient(main.create_app(tmp_path / "none", llm=fake)) as c:
+    with TestClient(main.create_app(tmp_path / "none", llm=lambda m: turn(document="ai-addendum", training_data="None"))) as c:
         yield c
 
 
 def test_chat_endpoint(client):
-    r = client.post("/api/chat/nda", json={"messages": [{"role": "user", "content": "Texas"}], "values": NdaValues().model_dump()})
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "AI addendum"}]})
     assert r.status_code == 200
-    assert r.json()["values"]["governingLaw"] == "Texas"
+    assert r.json() == {"reply": "ok", "document": "ai-addendum", "values": {"training_data": "None"}}
 
 
 def test_chat_endpoint_llm_failure_is_502(tmp_path, monkeypatch):
@@ -55,9 +79,18 @@ def test_chat_endpoint_llm_failure_is_502(tmp_path, monkeypatch):
         raise RuntimeError("x")
 
     with TestClient(main.create_app(tmp_path / "none", llm=boom)) as c:
-        r = c.post("/api/chat/nda", json={"messages": [], "values": NdaValues().model_dump()})
-    assert r.status_code == 502
+        assert c.post("/api/chat", json={"messages": []}).status_code == 502
 
 
 def test_chat_endpoint_rejects_bad_input(client):
-    assert client.post("/api/chat/nda", json={"messages": [{"role": "x", "content": "y"}], "values": {}}).status_code == 422
+    assert client.post("/api/chat", json={"messages": [{"role": "x", "content": "y"}]}).status_code == 422
+
+
+def test_documents_endpoints(client):
+    docs = client.get("/api/documents").json()
+    assert len(docs) == 11
+    d = client.get("/api/documents/pilot-agreement").json()
+    assert {r["key"] for r in d["roles"]} == {"provider", "customer"}
+    assert any(f["key"] == "provider_company" for f in d["fields"])
+    assert d["template"].startswith("# Pilot Agreement")
+    assert client.get("/api/documents/nope").status_code == 404

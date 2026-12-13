@@ -1,25 +1,27 @@
-import type { NdaValues } from "@/lib/nda";
+import type { Values } from "@/lib/documents";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type ChatResult = { reply: string; document: string | null; values: Values };
 
 export const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "Hi! I'll help you draft a Mutual NDA. Tell me what it's for and who the parties are, and I'll fill in the document as we talk.",
+    "Hi! I can help you draft a legal agreement. Tell me what you need (for example an NDA, a cloud service agreement or a pilot agreement) and I'll guide you through it.",
 };
 
-/** Envía el historial y los valores actuales; devuelve la respuesta y los valores actualizados. */
+/** Envía el historial, el documento elegido y los valores actuales; devuelve el nuevo estado. */
 export async function sendChat(
   messages: ChatMessage[],
-  values: NdaValues,
+  document: string | null,
+  values: Values,
   fetchFn: typeof fetch = fetch,
-): Promise<{ reply: string; values: NdaValues }> {
+): Promise<ChatResult> {
   // El saludo inicial es solo de UI; la API espera que la conversación empiece con el usuario.
-  const history = messages.filter((m, i) => !(i === 0 && m === GREETING));
-  const res = await fetchFn("/api/chat/nda", {
+  const history = messages.filter((m) => m !== GREETING);
+  const res = await fetchFn("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history, values }),
+    body: JSON.stringify({ messages: history, document, values }),
   });
   if (!res.ok) throw new Error(`Chat request failed (${res.status})`);
   return res.json();

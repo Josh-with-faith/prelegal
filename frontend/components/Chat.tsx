@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GREETING, sendChat, type ChatMessage } from "@/lib/chat";
-import type { NdaValues } from "@/lib/nda";
+import { GREETING, sendChat, type ChatResult, type ChatMessage } from "@/lib/chat";
+import type { Values } from "@/lib/documents";
 
-export default function NdaChat({ values, onValues }: { values: NdaValues; onValues: (v: NdaValues) => void }) {
+type Props = { document: string | null; values: Values; onResult: (r: ChatResult) => void; canDownload: boolean };
+
+export default function Chat({ document: doc, values, onResult, canDownload }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,9 +27,9 @@ export default function NdaChat({ values, onValues }: { values: NdaValues; onVal
     setError("");
     setBusy(true);
     try {
-      const res = await sendChat(next, values);
+      const res = await sendChat(next, doc, values);
       setMessages([...next, { role: "assistant", content: res.reply }]);
-      onValues(res.values);
+      onResult(res);
     } catch {
       setError("The AI assistant is unavailable. Please try again.");
     } finally {
@@ -38,8 +40,8 @@ export default function NdaChat({ values, onValues }: { values: NdaValues; onVal
   return (
     <section className="flex h-[calc(100vh-3rem)] flex-col print:hidden">
       <header className="mb-3">
-        <h1 className="text-2xl font-bold text-[#032147]">Mutual NDA Creator</h1>
-        <p className="text-sm text-[#888888]">Chat with the assistant; the agreement updates on the right.</p>
+        <h1 className="text-2xl font-bold text-[#032147]">Prelegal</h1>
+        <p className="text-sm text-[#888888]">Chat with the assistant; your agreement appears on the right.</p>
       </header>
 
       <div className="flex-1 space-y-3 overflow-y-auto rounded border border-zinc-200 bg-zinc-50 p-3" aria-live="polite">
@@ -79,7 +81,8 @@ export default function NdaChat({ values, onValues }: { values: NdaValues; onVal
       <button
         type="button"
         onClick={() => window.print()}
-        className="mt-3 w-full rounded bg-[#209dd7] px-4 py-3 font-semibold text-white hover:opacity-90"
+        disabled={!canDownload}
+        className="mt-3 w-full rounded bg-[#209dd7] px-4 py-3 font-semibold text-white hover:opacity-90 disabled:opacity-50"
       >
         Download PDF
       </button>

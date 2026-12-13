@@ -6,14 +6,15 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from app import db, nda_chat
+from app import chat, db
+from app.documents import BY_SLUG, DOCUMENTS
 
 load_dotenv()
 
 DEFAULT_STATIC_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).parent.parent / "static"))
 
 
-def create_app(static_dir: Path = DEFAULT_STATIC_DIR, llm: nda_chat.LlmCall | None = None) -> FastAPI:
+def create_app(static_dir: Path = DEFAULT_STATIC_DIR, llm: chat.LlmCall | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         db.init_db()
@@ -27,10 +28,27 @@ def create_app(static_dir: Path = DEFAULT_STATIC_DIR, llm: nda_chat.LlmCall | No
             conn.execute("SELECT 1 FROM users LIMIT 1")
         return {"status": "ok"}
 
-    @app.post("/api/chat/nda")
-    def chat_nda(req: nda_chat.ChatRequest) -> nda_chat.ChatResponse:
+    @app.get("/api/documents")
+    def list_documents() -> list[dict]:
+        return [{"slug": d.slug, "name": d.name, "description": d.description} for d in DOCUMENTS]
+
+    @app.get("/api/documents/{slug}")
+    def get_document(slug: str) -> dict:
+        doc = BY_SLUG.get(slug)
+        if not doc:
+            raise HTTPException(status_code=404, detail="Unknown document")
+        return {
+            "slug": doc.slug,
+            "name": doc.name,
+            "roles": [{"key": r.key, "label": r.label} for r in doc.roles],
+            "fields": [{"key": f.key, "label": f.label, "help": f.help, "inline": f.inline} for f in doc.fields],
+            "template": doc.read_template(),
+        }
+
+    @app.post("/api/chat")
+    def chat_endpoint(req: chat.ChatRequest) -> chat.ChatResponse:
         try:
-            return nda_chat.run_chat(req, llm or nda_chat.call_llm)
+            return chat.run_chat(req, llm or chat.call_llm)
         except Exception as exc:  # fallo del proveedor LLM o salida inválida
             raise HTTPException(status_code=502, detail="AI service unavailable") from exc
 
