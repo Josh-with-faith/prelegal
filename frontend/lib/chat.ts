@@ -1,3 +1,4 @@
+import { api } from "./api";
 import type { Values } from "@/lib/documents";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -18,11 +19,9 @@ export async function sendChat(
 ): Promise<ChatResult> {
   // El saludo inicial es solo de UI; la API espera que la conversación empiece con el usuario.
   const history = messages.filter((m) => m !== GREETING);
-  const res = await fetchFn("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history, document, values }),
-  });
-  if (!res.ok) throw new Error(`Chat request failed (${res.status})`);
-  return res.json();
+  return api<ChatResult>(
+    "/api/chat",
+    { method: "POST", body: JSON.stringify({ messages: history, document, values }) },
+    fetchFn,
+  );
 }

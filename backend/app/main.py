@@ -3,12 +3,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
 from app import chat, db
 from app.documents import BY_SLUG, DOCUMENTS
 from app.routes import auth, saved_documents
+from app.routes.deps import current_user
 
 load_dotenv()
 
@@ -49,7 +50,7 @@ def create_app(static_dir: Path = DEFAULT_STATIC_DIR, llm: chat.LlmCall | None =
         }
 
     @app.post("/api/chat")
-    def chat_endpoint(req: chat.ChatRequest) -> chat.ChatResponse:
+    def chat_endpoint(req: chat.ChatRequest, _user: dict = Depends(current_user)) -> chat.ChatResponse:
         try:
             return chat.run_chat(req, llm or chat.call_llm)
         except Exception as exc:  # fallo del proveedor LLM o salida inválida
